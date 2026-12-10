@@ -1,6 +1,6 @@
-# Research Buddy
+# ResearchOS
 
-Research Buddy is an open-source prototype for asking focused questions about
+ResearchOS is an open-source prototype for asking focused questions about
 research papers. It ingests PDFs and text documents, retrieves relevant
 passages with Pinecone, and generates structured answers with source names.
 
