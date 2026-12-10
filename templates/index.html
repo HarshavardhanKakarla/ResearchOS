@@ -12,7 +12,7 @@
       <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-icon">R</span> Research Buddy</a>
       <nav class="topbar-nav">
         <a class="nav-link" href="{{ url_for('evals.dashboard') }}">Evaluations</a>
-        <a class="nav-link" href="#collaborate">Build with me <span aria-hidden="true">↗</span></a>
+        <a class="nav-link" href="#collaborate">Contribute <span aria-hidden="true">↗</span></a>
       </nav>
     </header>
 
@@ -21,10 +21,6 @@
         <div class="eyebrow"><span class="pulse"></span> OPEN RESEARCH, GROUNDED ANSWERS</div>
         <h1>Make sense of<br><span>what you’re reading.</span></h1>
         <p>Upload research papers, ask focused questions, and get structured answers grounded in the sources you provide.</p>
-        <div class="demo-notice">
-          <strong>Prototype demo</strong>
-          <span>This is an early demo, not a finished or confidential research service. Please don’t upload sensitive documents.</span>
-        </div>
       </section>
 
       {% with messages = get_flashed_messages(with_categories=true) %}
@@ -171,10 +167,14 @@
 
       <section class="collaborate" id="collaborate">
         <div class="collab-mark">✳</div>
-        <div><span class="eyebrow">HELP SHAPE THE PRODUCT</span><h2>Interested in building this end to end?</h2><p>This is an open prototype. If you’d like to help turn it into a real research product, tell me what you’d like to work on.</p></div>
-        <a class="button button-light" href="{{ collaboration_url }}" target="_blank" rel="noopener noreferrer">Open a collaboration request <span aria-hidden="true">↗</span></a>
+        <div>
+          <span class="eyebrow">OPEN SOURCE &amp; FEEDBACK</span>
+          <h2>Have an improvement or found an issue?</h2>
+          <p>Contributions, bug reports, and feature ideas are welcome. Open an issue or collaborate on GitHub.</p>
+        </div>
+        <a class="button button-light" href="{{ collaboration_url }}" target="_blank" rel="noopener noreferrer">Open an issue or collaborate <span aria-hidden="true">↗</span></a>
       </section>
-      <footer><span>Research Buddy · Open-source prototype</span><a href="https://github.com/HarshavardhanKakarla/Research-Buddy" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></footer>
+      <footer><span>ResearchOS</span><a href="https://github.com/HarshavardhanKakarla/ResearchOS" target="_blank" rel="noopener noreferrer">View on GitHub ↗</a></footer>
     </main>
   </body>
 </html>

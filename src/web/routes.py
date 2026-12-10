@@ -32,7 +32,7 @@ MAX_UPLOAD_BYTES = 16 * 1024 * 1024
 MAX_FILES_PER_UPLOAD = 5
 MAX_QUESTION_LENGTH = 2000
 COLLABORATION_URL = (
-    "https://github.com/HarshavardhanKakarla/Research-Buddy/issues/new"
+    "https://github.com/HarshavardhanKakarla/ResearchOS/issues/new"
     "?template=collaboration.yml"
 )
 

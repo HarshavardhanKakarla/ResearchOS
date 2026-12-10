@@ -36,11 +36,11 @@ class ResearchBuddyWebTests(unittest.TestCase):
             follow_redirects=True,
         )
 
-    def test_home_displays_demo_notice_and_collaboration_link(self):
+    def test_home_renders_clean_workspace_with_security_headers(self):
         response = self.client.get("/")
         self.assertEqual(response.status_code, 200)
-        self.assertIn(b"Prototype demo", response.data)
-        self.assertIn(b"issues/new?template=collaboration.yml", response.data)
+        self.assertNotIn(b"Prototype demo", response.data)
+        self.assertIn(b"ResearchOS/issues/new", response.data)
         self.assertEqual(response.headers["Cache-Control"], "no-store")
         self.assertIn("frame-ancestors 'none'", response.headers["Content-Security-Policy"])
 
