@@ -3,13 +3,13 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="RAG retrieval and answer-quality evaluation dashboard for Research Buddy.">
-    <title>Evaluations — Research Buddy</title>
+    <meta name="description" content="RAG retrieval and answer-quality evaluation dashboard for ResearchOS.">
+    <title>Evaluations — ResearchOS</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-icon">R</span> Research Buddy</a>
+      <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-icon">R</span> ResearchOS</a>
       <nav class="topbar-nav">
         <a class="nav-link" href="{{ url_for('web.index') }}">Workspace</a>
         <a class="nav-link nav-active" href="{{ url_for('evals.dashboard') }}">Evaluations</a>

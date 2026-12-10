@@ -4,12 +4,12 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="description" content="A demo research assistant for exploring papers with cited, structured answers.">
-    <title>Research Buddy — paper insights, with sources</title>
+    <title>ResearchOS — paper insights, with sources</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
   </head>
   <body>
     <header class="topbar">
-      <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-icon">R</span> Research Buddy</a>
+      <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-icon">R</span> ResearchOS</a>
       <nav class="topbar-nav">
         <a class="nav-link" href="{{ url_for('evals.dashboard') }}">Evaluations</a>
         <a class="nav-link" href="#collaborate">Contribute <span aria-hidden="true">↗</span></a>
@@ -132,7 +132,7 @@
 
           {% if result %}
             <article class="answer card">
-              <div class="answer-heading"><span class="answer-icon">✳</span><div><span class="eyebrow">RESEARCH BUDDY</span><h2>Answer</h2></div></div>
+              <div class="answer-heading"><span class="answer-icon">✳</span><div><span class="eyebrow">RESEARCHOS</span><h2>Answer</h2></div></div>
               <p class="answer-summary">{{ result.summary }}</p>
               {% if result.bullets %}
                 <h3>{{ result.bullets.title }}</h3>
