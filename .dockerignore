@@ -1,0 +1,17 @@
+.git
+.gitignore
+.github
+.vscode
+.env
+.env.*
+!.env.example
+.venv
+venv
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache
+data/uploads/*
+!data/uploads/.gitkeep
+tests/
+

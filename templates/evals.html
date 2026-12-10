@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="RAG retrieval and answer-quality evaluation dashboard for Research Buddy.">
+    <title>Evaluations — Research Buddy</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="{{ url_for('web.index') }}"><span class="brand-icon">R</span> Research Buddy</a>
+      <nav class="topbar-nav">
+        <a class="nav-link" href="{{ url_for('web.index') }}">Workspace</a>
+        <a class="nav-link nav-active" href="{{ url_for('evals.dashboard') }}">Evaluations</a>
+      </nav>
+    </header>
+
+    <main class="page">
+      <section class="eval-header">
+        <div>
+          <div class="eyebrow">RAG QUALITY &amp; RETRIEVAL BENCHMARK</div>
+          <h1 class="eval-title">Evaluation Dashboard</h1>
+          <p class="eval-subtitle">Track retrieval evidence recall and LLM-as-judge answer quality across bundled benchmark papers.</p>
+        </div>
+        <form action="{{ url_for('evals.trigger_run') }}" method="post">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+          <button type="submit" class="button button-primary" {% if not api_key_set %}disabled{% endif %}>
+            Run Evaluation
+          </button>
+        </form>
+      </section>
+
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+          <section class="flash-list" aria-label="Status messages">
+            {% for category, message in messages %}
+              <div class="flash flash-{{ category }}">{{ message }}</div>
+            {% endfor %}
+          </section>
+        {% endif %}
+      {% endwith %}
+
+      {% if not api_key_set %}
+        <div class="demo-notice eval-notice">
+          <strong>API key required to trigger runs</strong>
+          <span>Set your OpenAI API key in the <a class="inline-link" href="{{ url_for('web.index') }}">Workspace</a> to run live evaluations. Historical runs remain visible below.</span>
+        </div>
+      {% endif %}
+
+      {% if latest %}
+        <section class="kpi-grid" aria-label="Latest evaluation summary">
+          <article class="card kpi-card">
+            <span class="kpi-label">Latest Status</span>
+            <div class="kpi-value">
+              <span class="status-pill {{ 'status-pass' if latest.passed else 'status-fail' }}">
+                {{ "Passed" if latest.passed else "Below Threshold" }}
+              </span>
+            </div>
+            <span class="kpi-meta">Run #{{ latest.run_id }} · {{ latest.created_at }}</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Mean Quality</span>
+            <div class="kpi-value">{{ "%.2f"|format(latest.mean_quality) }} <span class="kpi-unit">/ 5.0</span></div>
+            <span class="kpi-meta">Correctness · Groundedness · Completeness</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Evidence Recall</span>
+            <div class="kpi-value">{{ "%.0f"|format(latest.evidence_recall * 100) }}<span class="kpi-unit">%</span></div>
+            <span class="kpi-meta">Expected passages retrieved</span>
+          </article>
+
+          <article class="card kpi-card">
+            <span class="kpi-label">Benchmark Scope</span>
+            <div class="kpi-value">{{ latest.total_cases }} <span class="kpi-unit">cases</span></div>
+            <span class="kpi-meta">Model: {{ latest.model }}</span>
+          </article>
+        </section>
+
+        {% if latest.report.cases %}
+          <section class="card eval-section">
+            <div class="section-head">
+              <h2>Per-Case Breakdown (Run #{{ latest.run_id }})</h2>
+              <span class="muted-text">k = {{ latest.report.retrieval_k or 4 }}</span>
+            </div>
+            <div class="table-wrap">
+              <table class="eval-table">
+                <thead>
+                  <tr>
+                    <th>Case</th>
+                    <th>Evidence Recall</th>
+                    <th>Correctness</th>
+                    <th>Groundedness</th>
+                    <th>Completeness</th>
+                    <th>Adherence</th>
+                    <th>Judge Feedback</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {% for case in latest.report.cases %}
+                    <tr>
+                      <td class="cell-strong">{{ case.name }}</td>
+                      <td>
+                        {% if case.retrieval_evidence.recall is not none %}
+                          {{ "%.0f"|format(case.retrieval_evidence.recall * 100) }}%
+                        {% else %}
+                          —
+                        {% endif %}
+                      </td>
+                      <td>{{ case.judge.correctness }}/5</td>
+                      <td>{{ case.judge.groundedness }}/5</td>
+                      <td>{{ case.judge.completeness }}/5</td>
+                      <td>{{ case.judge.instruction_adherence }}/5</td>
+                      <td class="cell-feedback">{{ case.judge.feedback }}</td>
+                    </tr>
+                  {% endfor %}
+                </tbody>
+              </table>
+            </div>
+          </section>
+        {% endif %}
+
+        <section class="card eval-section">
+          <div class="section-head">
+            <h2>Run History</h2>
+            <span class="muted-text">Last {{ runs|length }} runs</span>
+          </div>
+          <div class="table-wrap">
+            <table class="eval-table">
+              <thead>
+                <tr>
+                  <th>Run</th>
+                  <th>Timestamp</th>
+                  <th>Model</th>
+                  <th>Cases</th>
+                  <th>Mean Quality</th>
+                  <th>Evidence Recall</th>
+                  <th>Result</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for run in runs %}
+                  <tr>
+                    <td class="cell-strong">#{{ run.run_id }}</td>
+                    <td>{{ run.created_at }}</td>
+                    <td>{{ run.model }}</td>
+                    <td>{{ run.total_cases }}</td>
+                    <td>{{ "%.2f"|format(run.mean_quality) }}/5.0</td>
+                    <td>{{ "%.0f"|format(run.evidence_recall * 100) }}%</td>
+                    <td>
+                      <span class="status-pill {{ 'status-pass' if run.passed else 'status-fail' }}">
+                        {{ "Pass" if run.passed else "Fail" }}
+                      </span>
+                    </td>
+                  </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </section>
+      {% else %}
+        <section class="card empty-eval">
+          <h2>No evaluation runs recorded yet</h2>
+          <p>Click <strong>Run Evaluation</strong> above (or run <code>python -m evals.run</code>) to benchmark retrieval recall and answer quality.</p>
+        </section>
+      {% endif %}
+    </main>
+  </body>
+</html>
+
